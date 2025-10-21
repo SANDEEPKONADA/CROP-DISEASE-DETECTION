@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crop Defect Detection</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .overlay {
+      background: rgba(255, 255, 255, 0.85);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .container {
+      max-width: 400px;
+      margin: 5rem auto;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+    .title {
+      font-weight: 700;
+      font-size: 1.75rem;
+      color: #2d6a4f;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .title img {
+      width: 32px;
+      height: 32px;
+    }
+    .image-preview {
+      margin-top: 1rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      max-height: 300px;
+      object-fit: contain;
+      width: 100%;
+    }
+    .btn-predict {
+      background-color: #2d6a4f;
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      width: 100%;
+      margin-top: 1.5rem;
+      transition: background-color 0.3s ease;
+    }
+    .btn-predict:hover {
+      background-color: #1b4332;
+    }
+    .error-message {
+      color: #d00000;
+      margin-top: 1rem;
+      font-weight: 600;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay container" id="mainContainer">
+    <div id="authContainer">
+      <h2 class="text-2xl font-bold text-center text-green-700 mb-6">Login</h2>
+      <form id="loginForm" class="space-y-4">
+        <input type="text" id="loginUsername" placeholder="Username" class="w-full p-2 border rounded" required />
+        <input type="password" id="loginPassword" placeholder="Password" class="w-full p-2 border rounded" required />
+        <button type="submit" class="btn-predict w-full">Login</button>
+      </form>
+      <p class="text-center mt-4">Don't have an account? <button id="showSignup" class="text-green-700 underline">Sign up</button></p>
+    </div>
+
+    <div id="signupContainer" class="hidden">
+      <h2 class="text-2xl font-bold text-center text-green-700 mb-6">Sign Up</h2>
+      <form id="signupForm" class="space-y-4">
+        <input type="text" id="signupUsername" placeholder="Username" class="w-full p-2 border rounded" required />
+        <input type="password" id="signupPassword" placeholder="Password" class="w-full p-2 border rounded" required />
+        <input type="date" id="signupDOB" placeholder="Date of Birth" class="w-full p-2 border rounded" required />
+        <input type="text" id="signupFullName" placeholder="Full Name" class="w-full p-2 border rounded" required />
+        <input type="email" id="signupEmail" placeholder="Email" class="w-full p-2 border rounded" required />
+        <input type="tel" id="signupPhone" placeholder="Phone" class="w-full p-2 border rounded" />
+        <input type="text" id="signupAddress" placeholder="Address" class="w-full p-2 border rounded" />
+        <input type="text" id="signupCity" placeholder="City" class="w-full p-2 border rounded" />
+        <input type="text" id="signupState" placeholder="State" class="w-full p-2 border rounded" />
+        <input type="text" id="signupZip" placeholder="Zip Code" class="w-full p-2 border rounded" />
+        <input type="text" id="signupCountry" placeholder="Country" class="w-full p-2 border rounded" />
+        <button type="submit" class="btn-predict w-full">Create Account</button>
+      </form>
+      <p class="text-center mt-4">Already have an account? <button id="showLogin" class="text-green-700 underline">Login</button></p>
+    </div>
+
+    <div id="predictionContainer" class="hidden">
+      <div class="title">
+        <img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Crop Icon" />
+        Crop Defect Detection
+      </div>
+      <div class="flex justify-center mt-4 space-x-4">
+        <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80" alt="Crop Field" class="rounded-lg shadow-md w-24 h-24 object-cover" />
+        <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=400&q=80" alt="Healthy Leaf" class="rounded-lg shadow-md w-24 h-24 object-cover" />
+        <img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&q=80" alt="Plant Disease" class="rounded-lg shadow-md w-24 h-24 object-cover" />
+      </div>
+      <label for="imageInput" class="sr-only">Choose an image file</label>
+      <input type="file" id="imageInput" accept="image/*" class="mb-2 p-2 border rounded" title="Choose an image file" />
+      <div id="fileName" class="text-gray-700 text-sm mb-2">No file chosen</div>
+      <img id="imagePreview" class="image-preview hidden" alt="Image Preview" />
+      <button id="predictBtn" class="btn-predict" disabled>Predict</button>
+      <button id="logoutBtn" class="btn-predict mt-4 bg-red-600 hover:bg-red-700">Logout</button>
+      <div id="errorMessage" class="error-message"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>.

@@ -1,0 +1,27 @@
+# Virtual environments
+venv/
+tfenv/
+.venv/
+.env/
+
+# IDE / system files
+.vscode/
+.DS_Store
+
+# Python cache
+__pycache__/
+.pytest_cache/
+
+# Dataset / models / split archives / logs
+PlantVillage/
+PlantVillage_split_*
+*.zip
+*.h5
+*.pkl
+*.ckpt
+*.pt
+*.pth
+*.tflite
+*.db
+*.sqlite3
+*.log
